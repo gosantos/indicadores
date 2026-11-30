@@ -67,7 +67,7 @@
           },
           "name": "indicadores-staging",
           "domains": [
-            "https://indicadores-staging.direction-priority.win"
+            "https://indicadores-next.direction-priority.win"
           ],
           "env": {
             "APP_ENV": {
