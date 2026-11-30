@@ -7,7 +7,13 @@
       "type": "application",
       "name": "indicadores",
       "description": "Indicadores econômicos do Banco Central: TanStack Start + SQLite + Reylo",
-      "domains": ["https://indicadores.direction-priority.win"],
+      "domains": [
+        "https://indicadores.direction-priority.win"
+      ],
+      "source": {
+        "repository": "gosantos/indicadores",
+        "branch": "main"
+      },
       "build": {
         "pack": "railpack",
         "install_command": "npm ci",
@@ -18,12 +24,26 @@
         "exposes": "3000"
       },
       "env": {
-        "DATABASE_URL": { "value": "sqlite:/data/app.db", "buildtime": false, "runtime": true },
-        "NODE_ENV": { "value": "production", "buildtime": false, "runtime": true },
-        "PORT": { "value": "3000", "buildtime": false, "runtime": true }
+        "DATABASE_URL": {
+          "value": "sqlite:/data/app.db",
+          "buildtime": false,
+          "runtime": true
+        },
+        "NODE_ENV": {
+          "value": "production",
+          "buildtime": false,
+          "runtime": true
+        },
+        "PORT": {
+          "value": "3000",
+          "buildtime": false,
+          "runtime": true
+        }
       },
       "storages": {
-        "data": { "mount": "/data" }
+        "data": {
+          "mount": "/data"
+        }
       },
       "health_check": {
         "enabled": true,
@@ -42,10 +62,19 @@
       "branch": "dev",
       "resources": {
         "web": {
+          "source": {
+            "branch": "dev"
+          },
           "name": "indicadores-staging",
-          "domains": ["https://indicadores-staging.direction-priority.win"],
+          "domains": [
+            "https://indicadores-staging.direction-priority.win"
+          ],
           "env": {
-            "APP_ENV": { "value": "staging", "buildtime": false, "runtime": true }
+            "APP_ENV": {
+              "value": "staging",
+              "buildtime": false,
+              "runtime": true
+            }
           }
         }
       }
