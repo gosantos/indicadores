@@ -1,5 +1,6 @@
 import { HeadContent, Link, Scripts, createRootRoute } from '@tanstack/react-router'
 
+import { getAppEnv } from '#/server/data.functions'
 import appCss from '../styles.css?url'
 
 export const Route = createRootRoute({
@@ -13,6 +14,7 @@ export const Route = createRootRoute({
     ],
     links: [{ rel: 'stylesheet', href: appCss }],
   }),
+  loader: () => getAppEnv(),
   shellComponent: RootDocument,
   notFoundComponent: () => (
     <div className="page py-24">
@@ -34,6 +36,7 @@ const nav = [
 ] as const
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+  const appEnv = Route.useLoaderData()
   return (
     <html lang="pt-BR">
       <head>
@@ -64,6 +67,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <main className="page pb-24">{children}</main>
         <footer className="page t-small border-t border-[var(--color-rule)] py-6">
           Dados do Sistema Gerenciador de Séries Temporais (SGS) do Banco Central do Brasil. Atualizados a cada seis horas.
+          {appEnv && appEnv !== 'production' && <span className="ml-2 rounded-full border border-[var(--color-rule)] px-2 py-0.5">{appEnv}</span>}
         </footer>
         <Scripts />
       </body>

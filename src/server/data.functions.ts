@@ -23,3 +23,6 @@ export const getCorrectionData = createServerFn({ method: 'GET' }).handler(() =>
 export const getRealRate = createServerFn({ method: 'GET' }).handler(() => data.realRateHistory())
 
 export const getSources = createServerFn({ method: 'GET' }).handler(() => data.sources())
+
+/** APP_ENV from the server environment (staging, production). Not a secret. */
+export const getAppEnv = createServerFn({ method: 'GET' }).handler(() => process.env.APP_ENV ?? null)
