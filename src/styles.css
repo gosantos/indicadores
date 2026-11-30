@@ -1,17 +1,194 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/newsreader/opsz.css';
+@import '@fontsource-variable/newsreader/opsz-italic.css';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
 
-@import "tailwindcss";
+@theme {
+  --font-serif: 'Newsreader Variable', Georgia, serif;
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
 
-* {
-  box-sizing: border-box;
+  --color-paper: #f2f3ef;
+  --color-ink: #17201b;
+  --color-ink-2: #3c4741;
+  --color-muted: #66706a;
+  --color-rule: #c9cfc7;
+  --color-rule-soft: #dde1da;
+  --color-up: #2f6b47;
+  --color-down: #a23e36;
 }
 
-html,
-body,
-#app {
-  min-height: 100%;
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    margin: 0;
+    min-height: 100vh;
+  }
+  ::selection {
+    background: #2c668033;
+  }
+  a {
+    color: inherit;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
 }
 
-body {
-  margin: 0;
+@layer components {
+  .page {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+
+  /* Type scale: 13 / 15 / 17 / 22 / 30 / 44 / 60 */
+  .t-display {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-weight: 400;
+    font-size: clamp(2.1rem, 4.2vw, 3.75rem);
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+  }
+  .t-title {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: clamp(1.9rem, 3vw, 2.75rem);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+  .t-section {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: 1.375rem;
+    line-height: 1.25;
+  }
+  .t-body {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--color-ink-2);
+    max-width: 38rem;
+  }
+  .t-small {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--color-muted);
+  }
+  .num {
+    font-variant-numeric: tabular-nums lining-nums;
+    font-feature-settings: 'tnum' 1, 'lnum' 1;
+  }
+
+  /* The value inside a sentence, in its series' color. */
+  .figure {
+    font-style: italic;
+    font-variant-numeric: lining-nums;
+    white-space: nowrap;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  }
+  a.figure:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .rule {
+    border: 0;
+    border-top: 1px solid var(--color-rule);
+    margin: 0;
+  }
+
+  .tabs {
+    display: inline-flex;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+  }
+  .tabs a {
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    text-decoration: none;
+    color: var(--color-muted);
+  }
+  .tabs a:hover {
+    color: var(--color-ink);
+  }
+  .tabs a[aria-current='page'],
+  .tabs a.active {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .field {
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.875rem;
+    color: var(--color-muted);
+  }
+  .field input,
+  .field select {
+    font: inherit;
+    font-size: 1.0625rem;
+    color: var(--color-ink);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--color-ink);
+    padding: 0.35rem 0;
+    border-radius: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .field input:focus,
+  .field select:focus {
+    outline: none;
+    border-bottom-width: 2px;
+    padding-bottom: calc(0.35rem - 1px);
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+  .data-table th {
+    text-align: right;
+    font-weight: 500;
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--color-ink);
+  }
+  .data-table th:first-child,
+  .data-table td:first-child {
+    text-align: left;
+    padding-left: 0;
+  }
+  .data-table td {
+    text-align: right;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--color-rule-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .data-table tr:last-child td {
+    border-bottom: 0;
+  }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

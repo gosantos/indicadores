@@ -7,26 +7,30 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'Estatística' },
+      { title: 'Indicadores' },
+      { name: 'description', content: 'Inflação, juros e câmbio no Brasil, com dados do Banco Central.' },
+      { name: 'theme-color', content: '#f2f3ef' },
     ],
     links: [{ rel: 'stylesheet', href: appCss }],
   }),
   shellComponent: RootDocument,
   notFoundComponent: () => (
-    <div className="py-20 text-center">
-      <h1 className="text-2xl font-bold">Página não encontrada</h1>
-      <Link to="/" className="mt-4 inline-block text-indigo-600 hover:underline">
-        Voltar ao início
-      </Link>
+    <div className="page py-24">
+      <h1 className="t-title">Esta página não existe.</h1>
+      <p className="t-body mt-4">
+        <Link to="/" className="underline">
+          Voltar para os indicadores de hoje
+        </Link>
+      </p>
     </div>
   ),
 })
 
 const nav = [
-  { to: '/', label: 'Visão geral' },
-  { to: '/datasets', label: 'Conjuntos' },
-  { to: '/compare', label: 'Comparar' },
-  { to: '/about', label: 'Fórmulas' },
+  { to: '/', label: 'Hoje' },
+  { to: '/corrigir', label: 'Corrigir um valor' },
+  { to: '/juro-real', label: 'Juro real' },
+  { to: '/fontes', label: 'Fontes' },
 ] as const
 
 function RootDocument({ children }: { children: React.ReactNode }) {
@@ -35,35 +39,32 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <head>
         <HeadContent />
       </head>
-      <body className="min-h-screen bg-slate-100 text-slate-800 antialiased">
-        <header className="border-b border-slate-200 bg-white">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3">
-            <Link to="/" className="flex items-center gap-2 font-bold text-slate-900">
-              <span className="grid size-7 place-items-center rounded-md bg-indigo-600 text-sm text-white">σ</span>
-              Estatística
-            </Link>
-            <nav className="flex flex-wrap gap-1 text-sm">
-              {nav.map((item) => (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  activeOptions={{ exact: item.to === '/' }}
-                  className="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                  activeProps={{ className: 'bg-indigo-50 !text-indigo-700 font-medium' }}
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-            <Link
-              to="/datasets/new"
-              className="ml-auto rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700"
-            >
-              + Novo conjunto
-            </Link>
-          </div>
+      <body>
+        <header className="page flex flex-wrap items-end justify-between gap-x-10 gap-y-3 pt-7 pb-4">
+          <Link to="/" className="no-underline">
+            <span className="font-serif text-[1.65rem] leading-none font-semibold tracking-[-0.02em]">Indicadores</span>
+          </Link>
+          <nav aria-label="Seções" className="flex flex-wrap gap-x-6 gap-y-1 text-[0.9375rem]">
+            {nav.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                activeOptions={{ exact: item.to === '/' }}
+                className="text-[var(--color-muted)] no-underline decoration-1 underline-offset-[6px] hover:text-[var(--color-ink)]"
+                activeProps={{ className: '!text-[var(--color-ink)] underline' }}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
         </header>
-        <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+        <div className="page">
+          <hr className="rule" style={{ borderTopColor: 'var(--color-ink)', borderTopWidth: 2 }} />
+        </div>
+        <main className="page pb-24">{children}</main>
+        <footer className="page t-small border-t border-[var(--color-rule)] py-6">
+          Dados do Sistema Gerenciador de Séries Temporais (SGS) do Banco Central do Brasil. Atualizados a cada seis horas.
+        </footer>
         <Scripts />
       </body>
     </html>

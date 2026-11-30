@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { checkHealth } from '#/server/health.server'
+import { checkHealth } from '#/server/data.server'
 
 const headers = { 'cache-control': 'no-store' }
 

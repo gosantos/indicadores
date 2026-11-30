@@ -10,26 +10,30 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AboutRouteImport } from './routes/about'
-import { Route as CompareRouteImport } from './routes/compare'
+import { Route as CorrigirRouteImport } from './routes/corrigir'
+import { Route as FontesRouteImport } from './routes/fontes'
+import { Route as JuroRealRouteImport } from './routes/juro-real'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
-import { Route as DatasetsIndexRouteImport } from './routes/datasets/index'
-import { Route as DatasetsIdRouteImport } from './routes/datasets/$id'
-import { Route as DatasetsNewRouteImport } from './routes/datasets/new'
+import { Route as SerieSlugRouteImport } from './routes/serie.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AboutRoute = AboutRouteImport.update({
-  id: '/about',
-  path: '/about',
+const CorrigirRoute = CorrigirRouteImport.update({
+  id: '/corrigir',
+  path: '/corrigir',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CompareRoute = CompareRouteImport.update({
-  id: '/compare',
-  path: '/compare',
+const FontesRoute = FontesRouteImport.update({
+  id: '/fontes',
+  path: '/fontes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JuroRealRoute = JuroRealRouteImport.update({
+  id: '/juro-real',
+  path: '/juro-real',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
@@ -37,88 +41,71 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
   path: '/api/health',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DatasetsIndexRoute = DatasetsIndexRouteImport.update({
-  id: '/datasets/',
-  path: '/datasets/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DatasetsIdRoute = DatasetsIdRouteImport.update({
-  id: '/datasets/$id',
-  path: '/datasets/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DatasetsNewRoute = DatasetsNewRouteImport.update({
-  id: '/datasets/new',
-  path: '/datasets/new',
+const SerieSlugRoute = SerieSlugRouteImport.update({
+  id: '/serie/$slug',
+  path: '/serie/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
-  '/compare': typeof CompareRoute
+  '/corrigir': typeof CorrigirRoute
+  '/fontes': typeof FontesRoute
+  '/juro-real': typeof JuroRealRoute
   '/api/health': typeof ApiHealthRoute
-  '/datasets/$id': typeof DatasetsIdRoute
-  '/datasets/new': typeof DatasetsNewRoute
-  '/datasets/': typeof DatasetsIndexRoute
+  '/serie/$slug': typeof SerieSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
-  '/compare': typeof CompareRoute
+  '/corrigir': typeof CorrigirRoute
+  '/fontes': typeof FontesRoute
+  '/juro-real': typeof JuroRealRoute
   '/api/health': typeof ApiHealthRoute
-  '/datasets/$id': typeof DatasetsIdRoute
-  '/datasets/new': typeof DatasetsNewRoute
-  '/datasets': typeof DatasetsIndexRoute
+  '/serie/$slug': typeof SerieSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
-  '/compare': typeof CompareRoute
+  '/corrigir': typeof CorrigirRoute
+  '/fontes': typeof FontesRoute
+  '/juro-real': typeof JuroRealRoute
   '/api/health': typeof ApiHealthRoute
-  '/datasets/$id': typeof DatasetsIdRoute
-  '/datasets/new': typeof DatasetsNewRoute
-  '/datasets/': typeof DatasetsIndexRoute
+  '/serie/$slug': typeof SerieSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/about'
-    | '/compare'
+    | '/corrigir'
+    | '/fontes'
+    | '/juro-real'
     | '/api/health'
-    | '/datasets/$id'
-    | '/datasets/new'
-    | '/datasets/'
+    | '/serie/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/about'
-    | '/compare'
+    | '/corrigir'
+    | '/fontes'
+    | '/juro-real'
     | '/api/health'
-    | '/datasets/$id'
-    | '/datasets/new'
-    | '/datasets'
+    | '/serie/$slug'
   id:
     | '__root__'
     | '/'
-    | '/about'
-    | '/compare'
+    | '/corrigir'
+    | '/fontes'
+    | '/juro-real'
     | '/api/health'
-    | '/datasets/$id'
-    | '/datasets/new'
-    | '/datasets/'
+    | '/serie/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AboutRoute: typeof AboutRoute
-  CompareRoute: typeof CompareRoute
+  CorrigirRoute: typeof CorrigirRoute
+  FontesRoute: typeof FontesRoute
+  JuroRealRoute: typeof JuroRealRoute
   ApiHealthRoute: typeof ApiHealthRoute
-  DatasetsIdRoute: typeof DatasetsIdRoute
-  DatasetsNewRoute: typeof DatasetsNewRoute
-  DatasetsIndexRoute: typeof DatasetsIndexRoute
+  SerieSlugRoute: typeof SerieSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -130,18 +117,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/about': {
-      id: '/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AboutRouteImport
+    '/corrigir': {
+      id: '/corrigir'
+      path: '/corrigir'
+      fullPath: '/corrigir'
+      preLoaderRoute: typeof CorrigirRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/compare': {
-      id: '/compare'
-      path: '/compare'
-      fullPath: '/compare'
-      preLoaderRoute: typeof CompareRouteImport
+    '/fontes': {
+      id: '/fontes'
+      path: '/fontes'
+      fullPath: '/fontes'
+      preLoaderRoute: typeof FontesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/juro-real': {
+      id: '/juro-real'
+      path: '/juro-real'
+      fullPath: '/juro-real'
+      preLoaderRoute: typeof JuroRealRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/health': {
@@ -151,25 +145,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/datasets/': {
-      id: '/datasets/'
-      path: '/datasets'
-      fullPath: '/datasets/'
-      preLoaderRoute: typeof DatasetsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/datasets/$id': {
-      id: '/datasets/$id'
-      path: '/datasets/$id'
-      fullPath: '/datasets/$id'
-      preLoaderRoute: typeof DatasetsIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/datasets/new': {
-      id: '/datasets/new'
-      path: '/datasets/new'
-      fullPath: '/datasets/new'
-      preLoaderRoute: typeof DatasetsNewRouteImport
+    '/serie/$slug': {
+      id: '/serie/$slug'
+      path: '/serie/$slug'
+      fullPath: '/serie/$slug'
+      preLoaderRoute: typeof SerieSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -177,12 +157,11 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AboutRoute: AboutRoute,
-  CompareRoute: CompareRoute,
+  CorrigirRoute: CorrigirRoute,
+  FontesRoute: FontesRoute,
+  JuroRealRoute: JuroRealRoute,
   ApiHealthRoute: ApiHealthRoute,
-  DatasetsIdRoute: DatasetsIdRoute,
-  DatasetsNewRoute: DatasetsNewRoute,
-  DatasetsIndexRoute: DatasetsIndexRoute,
+  SerieSlugRoute: SerieSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -6,7 +6,7 @@
     "web": {
       "type": "application",
       "name": "stats-app",
-      "description": "Estatística descritiva: TanStack Start + SQLite + Reylo",
+      "description": "Indicadores econômicos do Banco Central: TanStack Start + SQLite + Reylo",
       "domains": ["https://stats.seudominio.com"],
       "build": {
         "pack": "railpack",

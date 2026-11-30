@@ -1,16 +1,23 @@
-create table datasets (
+-- One row per SGS series that the app tracks.
+create table series (
   id integer primary key,
+  code integer not null unique,
+  slug text not null unique,
   name text not null,
-  description text,
-  unit text,
-  created_at text not null default (datetime('now'))
+  short_name text not null,
+  unit text not null,
+  kind text not null check (kind in ('monthly_rate', 'annual_rate', 'level')),
+  frequency text not null check (frequency in ('daily', 'monthly')),
+  color text not null,
+  description text not null,
+  position integer not null default 0,
+  synced_at text
 );
 
+-- Observations as published by the Banco Central. date is ISO (YYYY-MM-DD).
 create table observations (
-  id integer primary key,
-  dataset_id integer not null references datasets (id) on delete cascade,
+  series_id integer not null references series (id) on delete cascade,
+  date text not null,
   value real not null,
-  created_at text not null default (datetime('now'))
-);
-
-create index observations_dataset_id on observations (dataset_id);
+  primary key (series_id, date)
+) without rowid;

@@ -1,1 +1,1 @@
-select count(*) as datasets from datasets
+select count(*) as series from series
