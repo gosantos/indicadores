@@ -17,7 +17,7 @@
       "build": {
         "pack": "railpack",
         "install_command": "npm ci",
-        "build_command": "DATABASE_URL=sqlite:/tmp/build.db npx reylo migrate deploy && npm run typecheck && npm run build",
+        "build_command": "export DATABASE_URL=sqlite:/tmp/build.db && npx reylo migrate deploy && npm run typecheck && npm run build",
         "start_command": "npx reylo migrate deploy && node .output/server/index.mjs"
       },
       "ports": {
