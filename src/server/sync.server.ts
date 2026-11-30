@@ -1,16 +1,18 @@
+import { z } from 'zod'
 import { CATALOG, START_DATE } from '#/lib/catalog'
 import { db, transaction } from './db.server'
-import upsertSeries from './upsert_series.sql'
 import lastDate from './last_date.sql'
-import upsertObservation from './upsert_observation.sql'
-import markSynced from './mark_synced.sql'
 import listSeries from './list_series.sql'
+import markSynced from './mark_synced.sql'
+import upsertObservation from './upsert_observation.sql'
+import upsertSeries from './upsert_series.sql'
 
 const STALE_MS = 6 * 60 * 60 * 1000
 // SGS answers at most 10 years per request for daily series.
 const WINDOW_YEARS = 9
 
-type SgsRow = { data: string; valor: string }
+const SgsResponse = z.array(z.object({ data: z.string().regex(/^\d{2}\/\d{2}\/\d{4}$/), valor: z.string() }))
+type SgsRow = z.infer<typeof SgsResponse>[number]
 
 function toBr(iso: string): string {
   const [y, m, d] = iso.split('-')
@@ -35,8 +37,7 @@ async function fetchWindow(code: number, from: string, to: string): Promise<SgsR
     // SGS answers 404 when a window has no data.
     if (res.status === 404) return []
     if (res.ok) {
-      const body: unknown = await res.json()
-      return Array.isArray(body) ? (body as SgsRow[]) : []
+      return SgsResponse.parse(await res.json())
     }
     if (attempt >= 3) throw new Error(`SGS ${code}: HTTP ${res.status}`)
     await new Promise((r) => setTimeout(r, 1000 * attempt))
@@ -45,7 +46,7 @@ async function fetchWindow(code: number, from: string, to: string): Promise<SgsR
 
 export function ensureCatalog(): void {
   transaction(() => {
-    CATALOG.forEach((def, position) => upsertSeries.runSync(db, { ...def, position }))
+    for (const [position, def] of CATALOG.entries()) upsertSeries.runSync(db, { ...def, position })
   })
 }
 
@@ -60,6 +61,7 @@ export async function syncSeries(slug: string): Promise<{ slug: string; added: n
   let added = 0
   while (from <= today) {
     const toCandidate = addYears(from, WINDOW_YEARS)
+    // biome-ignore lint/complexity/useMathMinMax: comparing ISO date strings, not numbers
     const to = toCandidate < today ? toCandidate : today
     const rows = await fetchWindow(def.code, from, to)
     transaction(() => {

@@ -20,7 +20,8 @@ function open(): DatabaseSync {
 
 // One connection per server process, kept across hot reloads in dev.
 const globalForDb = globalThis as unknown as { db?: DatabaseSync }
-export const db = globalForDb.db ?? (globalForDb.db = open())
+globalForDb.db ??= open()
+export const db = globalForDb.db
 
 export function transaction<T>(fn: () => T): T {
   db.exec('begin')

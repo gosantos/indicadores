@@ -1,17 +1,13 @@
-import { createServerFn } from '@tanstack/react-start'
 import { notFound } from '@tanstack/react-router'
+import { createServerFn } from '@tanstack/react-start'
+import { z } from 'zod'
+import { Range } from '#/lib/catalog'
 import * as data from './data.server'
-import type { Range } from './data.server'
-
-const RANGES: Range[] = ['1a', '5a', '10a', 'tudo']
 
 export const getDashboard = createServerFn({ method: 'GET' }).handler(() => data.dashboard())
 
 export const getSeriesDetail = createServerFn({ method: 'GET' })
-  .validator((input: { slug: string; range?: string }) => ({
-    slug: String(input.slug),
-    range: RANGES.includes(input.range as Range) ? (input.range as Range) : '5a',
-  }))
+  .validator(z.object({ slug: z.string().min(1), range: Range.catch('5a') }))
   .handler(async ({ data: input }) => {
     const detail = await data.seriesDetail(input.slug, input.range)
     if (!detail) throw notFound()

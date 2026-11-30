@@ -1,7 +1,17 @@
 import { useId, useMemo, useRef, useState } from 'react'
 import type { Point } from '#/lib/finance'
 
-export function Sparkline({ values, color, width = 120, height = 32 }: { values: number[]; color: string; width?: number; height?: number }) {
+export function Sparkline({
+  values,
+  color,
+  width = 120,
+  height = 32,
+}: {
+  values: number[]
+  color: string
+  width?: number
+  height?: number
+}) {
   if (values.length < 2) return <svg width={width} height={height} aria-hidden />
   const min = Math.min(...values)
   const max = Math.max(...values)
@@ -42,9 +52,10 @@ function niceTicks(min: number, max: number, count = 5): number[] {
   return ticks
 }
 
+const PAD = { top: 16, right: 64, bottom: 28, left: 8 }
+
 export function LineChart({ series, format, formatDate, height = 340, zeroLine, areaToZero, label }: Props) {
   const width = 960
-  const pad = { top: 16, right: 64, bottom: 28, left: 8 }
   const clipId = useId()
   const svgRef = useRef<SVGSVGElement>(null)
   const [hover, setHover] = useState<number | null>(null)
@@ -65,8 +76,8 @@ export function LineChart({ series, format, formatDate, height = 340, zeroLine, 
     const ticks = niceTicks(min - padY, max + padY)
     const lo = Math.min(ticks[0], min)
     const hi = Math.max(ticks[ticks.length - 1], max)
-    const x = (iso: string) => pad.left + ((Date.parse(iso) - t0) / (t1 - t0 || 1)) * (width - pad.left - pad.right)
-    const y = (v: number) => pad.top + (1 - (v - lo) / (hi - lo || 1)) * (height - pad.top - pad.bottom)
+    const x = (iso: string) => PAD.left + ((Date.parse(iso) - t0) / (t1 - t0 || 1)) * (width - PAD.left - PAD.right)
+    const y = (v: number) => PAD.top + (1 - (v - lo) / (hi - lo || 1)) * (height - PAD.top - PAD.bottom)
     const years = Number(dates[dates.length - 1].slice(0, 4)) - Number(dates[0].slice(0, 4))
     const yearStep = years > 20 ? 5 : years > 8 ? 2 : 1
     const xTicks: string[] = []
@@ -75,7 +86,9 @@ export function LineChart({ series, format, formatDate, height = 340, zeroLine, 
         if (yr % yearStep === 0) xTicks.push(`${yr}-01-01`)
       }
     } else {
-      for (const d of dates) if (d.slice(8, 10) <= '07' && (xTicks.length === 0 || xTicks[xTicks.length - 1].slice(0, 7) !== d.slice(0, 7))) xTicks.push(`${d.slice(0, 7)}-01`)
+      for (const d of dates)
+        if (d.slice(8, 10) <= '07' && (xTicks.length === 0 || xTicks[xTicks.length - 1].slice(0, 7) !== d.slice(0, 7)))
+          xTicks.push(`${d.slice(0, 7)}-01`)
     }
     return { dates, x, y, ticks, xTicks: xTicks.filter((d) => Date.parse(d) >= t0), lo }
   }, [series, height, zeroLine, areaToZero])
@@ -105,9 +118,7 @@ export function LineChart({ series, format, formatDate, height = 340, zeroLine, 
   }
 
   const hoverDate = hover === null ? null : dates[hover]
-  const hoverValues = hoverDate
-    ? series.map((s) => ({ s, p: s.points.find((p) => p.date === hoverDate) ?? null }))
-    : []
+  const hoverValues = hoverDate ? series.map((s) => ({ s, p: s.points.find((p) => p.date === hoverDate) ?? null })) : []
   const hx = hoverDate ? x(hoverDate) : 0
 
   return (
@@ -132,14 +143,14 @@ export function LineChart({ series, format, formatDate, height = 340, zeroLine, 
 
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={pad.left} x2={width - pad.right} y1={y(t)} y2={y(t)} stroke="var(--color-rule-soft)" strokeWidth={1} />
-            <text x={width - pad.right + 8} y={y(t)} dy="0.32em" fontSize={12} fill="var(--color-muted)" className="num">
+            <line x1={PAD.left} x2={width - PAD.right} y1={y(t)} y2={y(t)} stroke="var(--color-rule-soft)" strokeWidth={1} />
+            <text x={width - PAD.right + 8} y={y(t)} dy="0.32em" fontSize={12} fill="var(--color-muted)" className="num">
               {format(t)}
             </text>
           </g>
         ))}
         {(zeroLine || areaToZero) && (
-          <line x1={pad.left} x2={width - pad.right} y1={zeroY} y2={zeroY} stroke="var(--color-ink)" strokeWidth={1} />
+          <line x1={PAD.left} x2={width - PAD.right} y1={zeroY} y2={zeroY} stroke="var(--color-ink)" strokeWidth={1} />
         )}
         {xTicks.map((d) => (
           <text key={d} x={x(d)} y={height - 8} fontSize={12} fill="var(--color-muted)" textAnchor="middle" className="num">
@@ -148,19 +159,17 @@ export function LineChart({ series, format, formatDate, height = 340, zeroLine, 
           </text>
         ))}
 
-        {areaToZero && first.points.length > 1 && (
-          <>
-            {(['pos', 'neg'] as const).map((side) => (
-              <path
-                key={side}
-                clipPath={`url(#${clipId}-${side})`}
-                d={`${pathOf(first.points)}L${x(first.points[first.points.length - 1].date)},${zeroY}L${x(first.points[0].date)},${zeroY}Z`}
-                fill={side === 'pos' ? first.color : 'var(--color-down)'}
-                opacity={0.14}
-              />
-            ))}
-          </>
-        )}
+        {areaToZero &&
+          first.points.length > 1 &&
+          (['pos', 'neg'] as const).map((side) => (
+            <path
+              key={side}
+              clipPath={`url(#${clipId}-${side})`}
+              d={`${pathOf(first.points)}L${x(first.points[first.points.length - 1].date)},${zeroY}L${x(first.points[0].date)},${zeroY}Z`}
+              fill={side === 'pos' ? first.color : 'var(--color-down)'}
+              opacity={0.14}
+            />
+          ))}
 
         {series.map((s) => (
           <path
@@ -176,7 +185,7 @@ export function LineChart({ series, format, formatDate, height = 340, zeroLine, 
 
         {hoverDate && (
           <g pointerEvents="none">
-            <line x1={hx} x2={hx} y1={pad.top} y2={height - pad.bottom} stroke="var(--color-ink)" strokeWidth={1} strokeDasharray="2 3" />
+            <line x1={hx} x2={hx} y1={PAD.top} y2={height - PAD.bottom} stroke="var(--color-ink)" strokeWidth={1} strokeDasharray="2 3" />
             {hoverValues.map(({ s, p }) =>
               p ? <circle key={s.name} cx={hx} cy={y(p.value)} r={3.5} fill="var(--color-paper)" stroke={s.color} strokeWidth={2} /> : null,
             )}
@@ -206,5 +215,11 @@ export function LineChart({ series, format, formatDate, height = 340, zeroLine, 
 }
 
 export function Swatch({ color }: { color: string }) {
-  return <span aria-hidden className="mr-1 inline-block h-[3px] w-3.5 -translate-y-[3px] rounded-full align-middle" style={{ background: color }} />
+  return (
+    <span
+      aria-hidden
+      className="mr-1 inline-block h-[3px] w-3.5 -translate-y-[3px] rounded-full align-middle"
+      style={{ background: color }}
+    />
+  )
 }

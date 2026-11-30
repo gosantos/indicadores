@@ -1,13 +1,13 @@
-@import 'tailwindcss';
-@import '@fontsource-variable/newsreader/opsz.css';
-@import '@fontsource-variable/newsreader/opsz-italic.css';
-@import '@fontsource/ibm-plex-sans/400.css';
-@import '@fontsource/ibm-plex-sans/500.css';
-@import '@fontsource/ibm-plex-sans/600.css';
+@import "tailwindcss";
+@import "@fontsource-variable/newsreader/opsz.css";
+@import "@fontsource-variable/newsreader/opsz-italic.css";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
 
 @theme {
-  --font-serif: 'Newsreader Variable', Georgia, serif;
-  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-serif: "Newsreader Variable", Georgia, serif;
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
 
   --color-paper: #f2f3ef;
   --color-ink: #17201b;
@@ -87,7 +87,9 @@
   }
   .num {
     font-variant-numeric: tabular-nums lining-nums;
-    font-feature-settings: 'tnum' 1, 'lnum' 1;
+    font-feature-settings:
+      "tnum" 1,
+      "lnum" 1;
   }
 
   /* The value inside a sentence, in its series' color. */
@@ -124,7 +126,7 @@
   .tabs a:hover {
     color: var(--color-ink);
   }
-  .tabs a[aria-current='page'],
+  .tabs a[aria-current="page"],
   .tabs a.active {
     background: var(--color-ink);
     color: var(--color-paper);
@@ -168,16 +170,16 @@
     padding: 0.5rem 0.75rem;
     border-bottom: 1px solid var(--color-ink);
   }
-  .data-table th:first-child,
-  .data-table td:first-child {
-    text-align: left;
-    padding-left: 0;
-  }
   .data-table td {
     text-align: right;
     padding: 0.5rem 0.75rem;
     border-bottom: 1px solid var(--color-rule-soft);
     font-variant-numeric: tabular-nums;
+  }
+  .data-table th:first-child,
+  .data-table td:first-child {
+    text-align: left;
+    padding-left: 0;
   }
   .data-table tr:last-child td {
     border-bottom: 0;
@@ -188,7 +190,9 @@
   *,
   *::before,
   *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must win over every component rule */
     animation: none !important;
+    /* biome-ignore lint/complexity/noImportantStyles: same */
     transition: none !important;
   }
 }

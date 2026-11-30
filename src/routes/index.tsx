@@ -1,7 +1,7 @@
-import { Link, createFileRoute } from '@tanstack/react-router'
-import { getDashboard } from '#/server/data.functions'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { Sparkline } from '#/components/charts'
 import { dayLong, inUnit, monthLong, monthShort, num, pct } from '#/lib/format'
+import { getDashboard } from '#/server/data.functions'
 
 export const Route = createFileRoute('/')({
   loader: () => getDashboard(),
@@ -90,12 +90,13 @@ function Home() {
 }
 
 function IndicatorRow({ row }: { row: Row }) {
-  const delta = row.latest && row.previous ? row.latest.value - row.previous.value : null
+  const { latest, previous } = row
+  const delta = latest && previous ? latest.value - previous.value : null
   const deltaText =
-    delta === null
+    !latest || !previous || delta === null
       ? ''
       : row.unit === 'R$'
-        ? `${pct((row.latest!.value / row.previous!.value - 1) * 100, 2, true)} no dia`
+        ? `${pct((latest.value / previous.value - 1) * 100, 2, true)} no dia`
         : `${num(delta, 2, true)} p.p.`
   return (
     <li className="border-b border-[var(--color-rule-soft)]">
@@ -107,7 +108,9 @@ function IndicatorRow({ row }: { row: Row }) {
       >
         <span>
           <span className="block font-serif text-[1.1875rem] leading-tight">{row.short_name}</span>
-          <span className="t-small">{row.latest ? (row.frequency === 'monthly' ? monthShort(row.latest.date) : dayLong(row.latest.date)) : 'sem dados'}</span>
+          <span className="t-small">
+            {row.latest ? (row.frequency === 'monthly' ? monthShort(row.latest.date) : dayLong(row.latest.date)) : 'sem dados'}
+          </span>
         </span>
         <span className="hidden justify-self-end sm:block">
           <Sparkline values={row.spark} color={row.color} />

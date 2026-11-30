@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { getRealRate } from '#/server/data.functions'
 import { LineChart } from '#/components/charts'
 import { monthLong, monthShort, num, pct } from '#/lib/format'
+import { getRealRate } from '#/server/data.functions'
 
 export const Route = createFileRoute('/juro-real')({
   loader: () => getRealRate(),
@@ -44,7 +44,9 @@ function JuroReal() {
       <section aria-label="Juro real ao longo do tempo" className="mt-12 border-t border-[var(--color-ink)] pt-4">
         <LineChart
           label="Juro real mensal desde 2000"
-          series={[{ name: 'Juro real', color: 'var(--color-up)', points: rows.map((r) => ({ date: r.date, value: r.real })), width: 1.75 }]}
+          series={[
+            { name: 'Juro real', color: 'var(--color-up)', points: rows.map((r) => ({ date: r.date, value: r.real })), width: 1.75 },
+          ]}
           areaToZero
           format={(v) => axis(v)}
           formatDate={monthShort}

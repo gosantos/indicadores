@@ -1,24 +1,25 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useMemo } from 'react'
-import { getCorrectionData } from '#/server/data.functions'
+import { z } from 'zod'
 import { correct } from '#/lib/finance'
 import { brl, monthLong, num, pct } from '#/lib/format'
-
-type Indice = 'ipca' | 'igpm' | 'cdi'
-type Search = { valor: number; de: string; ate?: string; indice: Indice }
+import { getCorrectionData } from '#/server/data.functions'
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/
 
+const Indice = z.enum(['ipca', 'igpm', 'cdi'])
+type Indice = z.infer<typeof Indice>
+
+const SearchSchema = z.object({
+  valor: z.coerce.number().positive().finite().catch(1000),
+  de: z.string().regex(MONTH).catch('2015-01'),
+  ate: z.string().regex(MONTH).optional().catch(undefined),
+  indice: Indice.catch('ipca'),
+})
+type Search = z.infer<typeof SearchSchema>
+
 export const Route = createFileRoute('/corrigir')({
-  validateSearch: (s: Record<string, unknown>): Search => {
-    const valor = Number(s.valor)
-    return {
-      valor: Number.isFinite(valor) && valor > 0 ? valor : 1000,
-      de: typeof s.de === 'string' && MONTH.test(s.de) ? s.de : '2015-01',
-      ate: typeof s.ate === 'string' && MONTH.test(s.ate) ? s.ate : undefined,
-      indice: s.indice === 'igpm' || s.indice === 'cdi' ? s.indice : 'ipca',
-    }
-  },
+  validateSearch: (s: Record<string, unknown>): Search => SearchSchema.parse(s),
   loader: () => getCorrectionData(),
   head: () => ({ meta: [{ title: 'Corrigir um valor · Indicadores' }] }),
   component: Corrigir,
@@ -35,7 +36,7 @@ function Corrigir() {
   const search = Route.useSearch()
   const navigate = useNavigate({ from: '/corrigir' })
   const index = data[search.indice]
-  const ate = search.ate && index && search.ate <= index.last ? search.ate : index?.last ?? search.de
+  const ate = search.ate && index && search.ate <= index.last ? search.ate : (index?.last ?? search.de)
   const de = index && search.de < index.first ? index.first : search.de
 
   const result = useMemo(() => (index ? correct(index.rates, de, ate, search.valor) : null), [index, de, ate, search.valor])
@@ -66,15 +67,27 @@ function Corrigir() {
         </label>
         <label className="field">
           De
-          <input type="month" value={de} min={index?.first} max={ate} onChange={(e) => MONTH.test(e.target.value) && set({ de: e.target.value })} />
+          <input
+            type="month"
+            value={de}
+            min={index?.first}
+            max={ate}
+            onChange={(e) => MONTH.test(e.target.value) && set({ de: e.target.value })}
+          />
         </label>
         <label className="field">
           Até
-          <input type="month" value={ate} min={de} max={index?.last} onChange={(e) => MONTH.test(e.target.value) && set({ ate: e.target.value })} />
+          <input
+            type="month"
+            value={ate}
+            min={de}
+            max={index?.last}
+            onChange={(e) => MONTH.test(e.target.value) && set({ ate: e.target.value })}
+          />
         </label>
         <label className="field">
           Corrigir por
-          <select value={search.indice} onChange={(e) => set({ indice: e.target.value as Indice })}>
+          <select value={search.indice} onChange={(e) => set({ indice: Indice.parse(e.target.value) })}>
             <option value="ipca">IPCA (inflação oficial)</option>
             <option value="igpm">IGP-M (aluguéis)</option>
             <option value="cdi">CDI (renda fixa)</option>
@@ -102,8 +115,8 @@ function Corrigir() {
           </dl>
           <p className="t-small mt-10 max-w-2xl">
             A conta multiplica as variações mensais de {monthLong(`${de}-01`)} a {monthLong(`${ate}-01`)}, inclusive. É o mesmo método da
-            Calculadora do Cidadão do Banco Central; pequenas diferenças vêm de arredondamento. O último mês disponível do{' '}
-            {index.name} é {monthLong(`${index.last}-01`)}.
+            Calculadora do Cidadão do Banco Central; pequenas diferenças vêm de arredondamento. O último mês disponível do {index.name} é{' '}
+            {monthLong(`${index.last}-01`)}.
           </p>
         </section>
       )}

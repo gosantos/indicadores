@@ -1,4 +1,4 @@
-import { HeadContent, Link, Scripts, createRootRoute } from '@tanstack/react-router'
+import { createRootRoute, HeadContent, Link, Scripts } from '@tanstack/react-router'
 
 import { getAppEnv } from '#/server/data.functions'
 import appCss from '../styles.css?url'
@@ -67,7 +67,9 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <main className="page pb-24">{children}</main>
         <footer className="page t-small border-t border-[var(--color-rule)] py-6">
           Dados do Sistema Gerenciador de Séries Temporais (SGS) do Banco Central do Brasil. Atualizados a cada seis horas.
-          {appEnv && appEnv !== 'production' && <span className="ml-2 rounded-full border border-[var(--color-rule)] px-2 py-0.5">{appEnv}</span>}
+          {appEnv && appEnv !== 'production' && (
+            <span className="ml-2 rounded-full border border-[var(--color-rule)] px-2 py-0.5">{appEnv}</span>
+          )}
         </footer>
         <Scripts />
       </body>

@@ -1,17 +1,15 @@
-import { CATALOG } from '#/lib/catalog'
+import { CATALOG, type Range } from '#/lib/catalog'
 import type { Point } from '#/lib/finance'
 import { compound, monthKey, realRate, rolling12, shiftMonths, yearToDate } from '#/lib/finance'
 import { db } from './db.server'
-import listSeries from './list_series.sql'
 import getSeries from './get_series.sql'
-import seriesPoints from './series_points.sql'
-import seriesMonthly from './series_monthly.sql'
-import seriesYearly from './series_yearly.sql'
 import health from './health.sql'
+import listSeries from './list_series.sql'
+import seriesMonthly from './series_monthly.sql'
+import seriesPoints from './series_points.sql'
+import seriesYearly from './series_yearly.sql'
 import { refreshIfStale } from './sync.server'
 
-export type Range = '1a' | '5a' | '10a' | 'tudo'
-export const RANGES: Range[] = ['1a', '5a', '10a', 'tudo']
 const RANGE_MONTHS: Record<Range, number | null> = { '1a': 12, '5a': 60, '10a': 120, tudo: null }
 
 type SeriesRow = Awaited<ReturnType<typeof getSeries.run>> & {}
@@ -64,7 +62,12 @@ export async function dashboard() {
 
   return {
     rows,
-    syncedAt: all.map((s) => s.synced_at).filter(Boolean).sort().at(0) ?? null,
+    syncedAt:
+      all
+        .map((s) => s.synced_at)
+        .filter(Boolean)
+        .sort()
+        .at(0) ?? null,
     facts: {
       ipca12,
       selic,

@@ -7,9 +7,7 @@
       "type": "application",
       "name": "indicadores",
       "description": "Indicadores econômicos do Banco Central: TanStack Start + SQLite + Reylo",
-      "domains": [
-        "https://indicadores.direction-priority.win"
-      ],
+      "domains": ["https://indicadores.direction-priority.win"],
       "source": {
         "repository": "gosantos/indicadores",
         "branch": "main"
@@ -66,9 +64,7 @@
             "branch": "next"
           },
           "name": "indicadores-staging",
-          "domains": [
-            "https://indicadores-next.direction-priority.win"
-          ],
+          "domains": ["https://indicadores-next.direction-priority.win"],
           "env": {
             "APP_ENV": {
               "value": "staging",

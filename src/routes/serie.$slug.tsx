@@ -1,21 +1,20 @@
-import { Link, createFileRoute } from '@tanstack/react-router'
-import { getSeriesDetail } from '#/server/data.functions'
+import { createFileRoute, Link } from '@tanstack/react-router'
+import { z } from 'zod'
 import { LineChart } from '#/components/charts'
+import { Range, sgsUrl } from '#/lib/catalog'
 import { dayLong, inUnit, monthLong, monthShort, num, pct } from '#/lib/format'
-import { sgsUrl } from '#/lib/catalog'
+import { getSeriesDetail } from '#/server/data.functions'
 
-const PERIODS = [
+const PERIODS: { id: Range; label: string }[] = [
   { id: '1a', label: '1 ano' },
   { id: '5a', label: '5 anos' },
   { id: '10a', label: '10 anos' },
   { id: 'tudo', label: 'Desde 2000' },
-] as const
-type Periodo = (typeof PERIODS)[number]['id']
+]
+const SearchSchema = z.object({ periodo: Range.catch('5a') })
 
 export const Route = createFileRoute('/serie/$slug')({
-  validateSearch: (search: Record<string, unknown>): { periodo: Periodo } => ({
-    periodo: PERIODS.some((p) => p.id === search.periodo) ? (search.periodo as Periodo) : '5a',
-  }),
+  validateSearch: (search: Record<string, unknown>): z.infer<typeof SearchSchema> => SearchSchema.parse(search),
   loaderDeps: ({ search }) => ({ periodo: search.periodo }),
   loader: ({ params, deps }) => getSeriesDetail({ data: { slug: params.slug, range: deps.periodo } }),
   head: ({ loaderData }) => ({ meta: [{ title: loaderData ? `${loaderData.series.short_name} · Indicadores` : 'Indicadores' }] }),
@@ -68,7 +67,14 @@ function SeriesPage() {
           <Summary d={d} periodName={periodName} />
           <nav className="tabs" aria-label="Período">
             {PERIODS.map((p) => (
-              <Link key={p.id} to="/serie/$slug" params={{ slug: s.slug }} search={{ periodo: p.id }} aria-current={p.id === periodo ? 'page' : undefined} resetScroll={false}>
+              <Link
+                key={p.id}
+                to="/serie/$slug"
+                params={{ slug: s.slug }}
+                search={{ periodo: p.id }}
+                aria-current={p.id === periodo ? 'page' : undefined}
+                resetScroll={false}
+              >
                 {p.label}
               </Link>
             ))}
@@ -84,7 +90,9 @@ function SeriesPage() {
           formatDate={(iso) => (chartIsMonthly ? monthShort(iso) : dayLong(iso))}
           zeroLine={s.kind === 'monthly_rate'}
         />
-        {freq === 'daily' && periodo !== '1a' && <p className="t-small mt-1">Para períodos longos, o gráfico mostra o último valor de cada mês.</p>}
+        {freq === 'daily' && periodo !== '1a' && (
+          <p className="t-small mt-1">Para períodos longos, o gráfico mostra o último valor de cada mês.</p>
+        )}
         <p className="sr-only">Valor atual: {d.latest ? fmtHover(d.latest.value) : 'sem dados'}</p>
       </section>
 

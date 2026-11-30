@@ -1,3 +1,9 @@
+import { z } from 'zod'
+
+/** Chart period, in the URL as ?periodo= and passed to the server as range. */
+export const Range = z.enum(['1a', '5a', '10a', 'tudo'])
+export type Range = z.infer<typeof Range>
+
 export type SeriesKind = 'monthly_rate' | 'annual_rate' | 'level'
 
 export type SeriesDef = {
@@ -23,8 +29,7 @@ export const CATALOG: SeriesDef[] = [
     kind: 'monthly_rate',
     frequency: 'monthly',
     color: '#A23E36',
-    description:
-      'Inflação oficial do Brasil, medida pelo IBGE. É a referência da meta de inflação do Banco Central.',
+    description: 'Inflação oficial do Brasil, medida pelo IBGE. É a referência da meta de inflação do Banco Central.',
   },
   {
     code: 13522,
@@ -46,8 +51,7 @@ export const CATALOG: SeriesDef[] = [
     kind: 'monthly_rate',
     frequency: 'monthly',
     color: '#6E4E8A',
-    description:
-      'Índice da FGV muito usado para reajustar aluguéis. Pesa mais os preços no atacado, por isso oscila mais que o IPCA.',
+    description: 'Índice da FGV muito usado para reajustar aluguéis. Pesa mais os preços no atacado, por isso oscila mais que o IPCA.',
   },
   {
     code: 432,
@@ -58,8 +62,7 @@ export const CATALOG: SeriesDef[] = [
     kind: 'annual_rate',
     frequency: 'daily',
     color: '#2C6680',
-    description:
-      'A taxa básica de juros, decidida pelo Copom a cada 45 dias. Serve de base para os demais juros da economia.',
+    description: 'A taxa básica de juros, decidida pelo Copom a cada 45 dias. Serve de base para os demais juros da economia.',
   },
   {
     code: 4391,

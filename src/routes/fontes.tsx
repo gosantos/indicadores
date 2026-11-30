@@ -1,7 +1,7 @@
-import { Link, createFileRoute } from '@tanstack/react-router'
-import { getSources } from '#/server/data.functions'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { sgsUrl } from '#/lib/catalog'
 import { dayLong, num } from '#/lib/format'
+import { getSources } from '#/server/data.functions'
 
 export const Route = createFileRoute('/fontes')({
   loader: () => getSources(),
@@ -15,8 +15,8 @@ function Fontes() {
     <article className="pt-10">
       <h1 className="t-title">Fontes</h1>
       <p className="t-body mt-4">
-        Todos os números vêm do Sistema Gerenciador de Séries Temporais do Banco Central, que reúne dados do próprio BC, do IBGE e da FGV.
-        O app baixa as séries desde janeiro de 2000, guarda num banco local e busca novidades a cada seis horas.
+        Todos os números vêm do Sistema Gerenciador de Séries Temporais do Banco Central, que reúne dados do próprio BC, do IBGE e da FGV. O
+        app baixa as séries desde janeiro de 2000, guarda num banco local e busca novidades a cada seis horas.
       </p>
       <div className="mt-10 overflow-x-auto">
         <table className="data-table">
@@ -33,7 +33,12 @@ function Fontes() {
             {series.map((s) => (
               <tr key={s.slug}>
                 <td>
-                  <Link to="/serie/$slug" params={{ slug: s.slug }} search={{ periodo: '5a' }} className="underline decoration-1 underline-offset-4">
+                  <Link
+                    to="/serie/$slug"
+                    params={{ slug: s.slug }}
+                    search={{ periodo: '5a' }}
+                    className="underline decoration-1 underline-offset-4"
+                  >
                     {s.name}
                   </Link>
                 </td>
@@ -51,7 +56,9 @@ function Fontes() {
         </table>
       </div>
       <p className="t-small mt-6">
-        {series[0]?.synced_at ? `Última busca no Banco Central: ${new Date(series[0].synced_at).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}.` : 'Ainda não houve busca.'}
+        {series[0]?.synced_at
+          ? `Última busca no Banco Central: ${new Date(series[0].synced_at).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}.`
+          : 'Ainda não houve busca.'}
       </p>
     </article>
   )
