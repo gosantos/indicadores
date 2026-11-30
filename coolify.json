@@ -1,0 +1,42 @@
+{
+  "$schema": "https://cdn.coollabs.io/coolify/schemas/coolify.v1.json",
+  "version": 1,
+  "project": "stats-app",
+  "resources": {
+    "web": {
+      "type": "application",
+      "name": "stats-app",
+      "description": "Estatística descritiva: TanStack Start + SQLite + Reylo",
+      "build": {
+        "pack": "nixpacks",
+        "install_command": "npm ci",
+        "build_command": "DATABASE_URL=sqlite:/tmp/build.db npx reylo migrate deploy && npm run typecheck && npm run build",
+        "start_command": "npx reylo migrate deploy && node .output/server/index.mjs"
+      },
+      "ports": {
+        "exposes": "3000"
+      },
+      "env": {
+        "NIXPACKS_NODE_VERSION": { "value": "24", "buildtime": true, "runtime": false },
+        "DATABASE_URL": { "value": "sqlite:/data/app.db", "buildtime": false, "runtime": true },
+        "NODE_ENV": { "value": "production", "buildtime": false, "runtime": true },
+        "PORT": { "value": "3000", "buildtime": false, "runtime": true }
+      },
+      "storages": {
+        "data": { "mount": "/data" }
+      },
+      "health_check": {
+        "enabled": true,
+        "type": "http",
+        "path": "/about",
+        "port": "3000",
+        "start_period": 15
+      }
+    }
+  },
+  "environments": {
+    "production": {
+      "branch": "main"
+    }
+  }
+}
