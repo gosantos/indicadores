@@ -59,11 +59,11 @@
       "branch": "main"
     },
     "staging": {
-      "branch": "dev",
+      "branch": "next",
       "resources": {
         "web": {
           "source": {
-            "branch": "dev"
+            "branch": "next"
           },
           "name": "indicadores-staging",
           "domains": [
