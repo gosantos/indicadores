@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as CompareRouteImport } from './routes/compare'
+import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as DatasetsIndexRouteImport } from './routes/datasets/index'
 import { Route as DatasetsIdRouteImport } from './routes/datasets/$id'
 import { Route as DatasetsNewRouteImport } from './routes/datasets/new'
@@ -29,6 +30,11 @@ const AboutRoute = AboutRouteImport.update({
 const CompareRoute = CompareRouteImport.update({
   id: '/compare',
   path: '/compare',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DatasetsIndexRoute = DatasetsIndexRouteImport.update({
@@ -51,6 +57,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/compare': typeof CompareRoute
+  '/api/health': typeof ApiHealthRoute
   '/datasets/$id': typeof DatasetsIdRoute
   '/datasets/new': typeof DatasetsNewRoute
   '/datasets/': typeof DatasetsIndexRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/compare': typeof CompareRoute
+  '/api/health': typeof ApiHealthRoute
   '/datasets/$id': typeof DatasetsIdRoute
   '/datasets/new': typeof DatasetsNewRoute
   '/datasets': typeof DatasetsIndexRoute
@@ -68,6 +76,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/compare': typeof CompareRoute
+  '/api/health': typeof ApiHealthRoute
   '/datasets/$id': typeof DatasetsIdRoute
   '/datasets/new': typeof DatasetsNewRoute
   '/datasets/': typeof DatasetsIndexRoute
@@ -78,6 +87,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/compare'
+    | '/api/health'
     | '/datasets/$id'
     | '/datasets/new'
     | '/datasets/'
@@ -86,6 +96,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/compare'
+    | '/api/health'
     | '/datasets/$id'
     | '/datasets/new'
     | '/datasets'
@@ -94,6 +105,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/compare'
+    | '/api/health'
     | '/datasets/$id'
     | '/datasets/new'
     | '/datasets/'
@@ -103,6 +115,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   CompareRoute: typeof CompareRoute
+  ApiHealthRoute: typeof ApiHealthRoute
   DatasetsIdRoute: typeof DatasetsIdRoute
   DatasetsNewRoute: typeof DatasetsNewRoute
   DatasetsIndexRoute: typeof DatasetsIndexRoute
@@ -129,6 +142,13 @@ declare module '@tanstack/react-router' {
       path: '/compare'
       fullPath: '/compare'
       preLoaderRoute: typeof CompareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/datasets/': {
@@ -159,6 +179,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   CompareRoute: CompareRoute,
+  ApiHealthRoute: ApiHealthRoute,
   DatasetsIdRoute: DatasetsIdRoute,
   DatasetsNewRoute: DatasetsNewRoute,
   DatasetsIndexRoute: DatasetsIndexRoute,

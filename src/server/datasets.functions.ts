@@ -40,7 +40,7 @@ export const createDataset = createServerFn({ method: 'POST' })
   .validator((data: { name: string; unit?: string; description?: string; values: string }) => {
     const name = optionalText(data.name, 120)
     if (!name) throw new Error('Dê um nome ao conjunto.')
-    const { values, rejected } = parseNumbers(String(data.values ?? ''))
+    const { values, rejected } = parseNumbers(String(data.values))
     if (rejected.length) throw new Error(`Valores inválidos: ${rejected.slice(0, 5).join(', ')}`)
     if (values.length > 100_000) throw new Error('Máximo de 100 000 valores por vez.')
     return {
@@ -55,7 +55,7 @@ export const createDataset = createServerFn({ method: 'POST' })
 export const addValues = createServerFn({ method: 'POST' })
   .validator((data: { id: number; values: string }) => {
     const { id } = toId(data)
-    const { values, rejected } = parseNumbers(String(data.values ?? ''))
+    const { values, rejected } = parseNumbers(String(data.values))
     if (rejected.length) throw new Error(`Valores inválidos: ${rejected.slice(0, 5).join(', ')}`)
     if (!values.length) throw new Error('Nenhum número encontrado.')
     return { id, values }

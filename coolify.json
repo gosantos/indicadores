@@ -7,8 +7,9 @@
       "type": "application",
       "name": "stats-app",
       "description": "Estatística descritiva: TanStack Start + SQLite + Reylo",
+      "domains": ["https://stats.seudominio.com"],
       "build": {
-        "pack": "nixpacks",
+        "pack": "railpack",
         "install_command": "npm ci",
         "build_command": "DATABASE_URL=sqlite:/tmp/build.db npx reylo migrate deploy && npm run typecheck && npm run build",
         "start_command": "npx reylo migrate deploy && node .output/server/index.mjs"
@@ -17,7 +18,6 @@
         "exposes": "3000"
       },
       "env": {
-        "NIXPACKS_NODE_VERSION": { "value": "24", "buildtime": true, "runtime": false },
         "DATABASE_URL": { "value": "sqlite:/data/app.db", "buildtime": false, "runtime": true },
         "NODE_ENV": { "value": "production", "buildtime": false, "runtime": true },
         "PORT": { "value": "3000", "buildtime": false, "runtime": true }
@@ -28,7 +28,7 @@
       "health_check": {
         "enabled": true,
         "type": "http",
-        "path": "/about",
+        "path": "/api/health",
         "port": "3000",
         "start_period": 15
       }
@@ -37,6 +37,18 @@
   "environments": {
     "production": {
       "branch": "main"
+    },
+    "staging": {
+      "branch": "dev",
+      "resources": {
+        "web": {
+          "name": "stats-app-staging",
+          "domains": ["https://staging.stats.seudominio.com"],
+          "env": {
+            "APP_ENV": { "value": "staging", "buildtime": false, "runtime": true }
+          }
+        }
+      }
     }
   }
 }

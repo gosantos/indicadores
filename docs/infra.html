@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stats-app · infraestrutura</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --fg: #1d2330; --muted: #667085; --line: #d0d5dd; --card: #fff;
+    --prod: #0e7a4d; --prod-bg: #e8f6ef; --stg: #b25e09; --stg-bg: #fdf3e6; --acc: #4f46e5;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); line-height: 1.5; }
+  main { max-width: 1100px; margin: 0 auto; padding: 48px 24px 80px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 48px 0 16px; }
+  p.lead { color: var(--muted); margin: 0 0 32px; }
+  code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: #eef0f4; padding: 1px 5px; border-radius: 4px; }
+
+  /* flow */
+  .flow { display: grid; grid-template-columns: 1fr 40px 1fr 40px 1.6fr; align-items: stretch; gap: 0; }
+  .arrow { display: grid; place-items: center; color: var(--muted); font-size: 22px; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .box h3 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .branch { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-weight: 600; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .prod .dot, .dot.prod { background: var(--prod); }
+  .stg .dot, .dot.stg { background: var(--stg); }
+  .small { font-size: 13px; color: var(--muted); }
+
+  .envs { display: grid; gap: 12px; }
+  .env { border-radius: 12px; padding: 14px 16px; border: 1px solid; }
+  .env.prod { background: var(--prod-bg); border-color: #b7e4cd; }
+  .env.stg { background: var(--stg-bg); border-color: #f3d3a8; }
+  .env-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .env-name { font-weight: 700; }
+  .env.prod .env-name { color: var(--prod); }
+  .env.stg .env-name { color: var(--stg); }
+  .container { margin-top: 10px; background: #fff; border-radius: 8px; border: 1px solid var(--line); padding: 10px 12px; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 13px; }
+  .container b { font-size: 14px; }
+  .vol { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin-top: 4px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .cyl { width: 18px; height: 22px; border: 2px solid var(--acc); border-radius: 50% / 22%; }
+
+  /* lifecycle */
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; counter-reset: s; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; position: relative; }
+  .step::before { counter-increment: s; content: counter(s); position: absolute; top: -10px; left: 12px; background: var(--acc); color: #fff; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+  .step b { display: block; margin: 4px 0; }
+  .step p { margin: 0; font-size: 13px; color: var(--muted); }
+
+  /* table */
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid #eaecf0; vertical-align: top; }
+  th { background: #f2f4f7; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  tr:last-child td { border-bottom: 0; }
+  td.same { color: var(--muted); }
+  td.diff { font-weight: 600; }
+
+  pre { background: #101828; color: #e4e7ec; border-radius: 12px; padding: 18px; overflow-x: auto; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .k { color: #93c5fd; } .s { color: #a7f3d0; } .c { color: #98a2b3; } .hl { background: rgba(250, 204, 21, .15); display: inline-block; width: 100%; }
+
+  .note { background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 14px 16px; font-size: 14px; }
+  @media (max-width: 860px) {
+    .flow { grid-template-columns: 1fr; }
+    .arrow { transform: rotate(90deg); height: 32px; }
+    .steps { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>stats-app · infraestrutura</h1>
+  <p class="lead">Como o <code>coolify.json</code> deste repositório vira infraestrutura no Coolify.</p>
+
+  <div class="flow">
+    <div class="box">
+      <h3>Repositório Git</h3>
+      <div class="branch prod"><span class="dot"></span><code>main</code></div>
+      <div class="branch stg"><span class="dot"></span><code>dev</code></div>
+      <p class="small">Os dois branches têm o mesmo <code>coolify.json</code>, o código e as migrations em <code>reylo/</code>.</p>
+    </div>
+    <div class="arrow">→</div>
+    <div class="box">
+      <h3>Coolify (4.8.0-rc.1)</h3>
+      <p class="small" style="margin-top:0">Projeto <b>stats-app</b>. Cada ambiente está conectado ao arquivo e segue um branch.</p>
+      <p class="small">A cada push: <b>plan → approve → apply</b>.<br>Build com <b>Railpack</b> (Node 26), sem Dockerfile.</p>
+    </div>
+    <div class="arrow">→</div>
+    <div class="envs">
+      <div class="env prod">
+        <div class="env-head"><span class="env-name">production</span><span class="small">branch <code>main</code></span></div>
+        <div class="container">
+          <b>stats-app</b><span class="small">:3000</span>
+          <span class="small">https://stats.seudominio.com</span><span class="small">health <code>/api/health</code></span>
+          <div class="vol"><span class="cyl"></span><span class="small">volume <code>/data</code> → <code>app.db</code> (SQLite)</span></div>
+        </div>
+      </div>
+      <div class="env stg">
+        <div class="env-head"><span class="env-name">staging</span><span class="small">branch <code>dev</code></span></div>
+        <div class="container">
+          <b>stats-app-staging</b><span class="small">:3000</span>
+          <span class="small">https://staging.stats.seudominio.com</span><span class="small">health <code>/api/health</code></span>
+          <div class="vol"><span class="cyl"></span><span class="small">volume <code>/data</code> próprio → <code>app.db</code> separado</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>O que acontece num push</h2>
+  <div class="steps">
+    <div class="step"><b>Push</b><p>Push em <code>dev</code> → staging. Merge em <code>main</code> → produção.</p></div>
+    <div class="step"><b>Plan</b><p>O Coolify lê o <code>coolify.json</code> e mostra o diff do que vai mudar.</p></div>
+    <div class="step"><b>Approve</b><p>Você aprova na interface, ou o auto-apply aprova sozinho.</p></div>
+    <div class="step"><b>Build</b><p><code>npm ci</code>, depois as migrations num SQLite temporário, o typecheck do Reylo e o <code>vite build</code>.</p></div>
+    <div class="step"><b>Start</b><p><code>reylo migrate deploy</code> no <code>/data/app.db</code> real e depois o servidor Node.</p></div>
+  </div>
+
+  <h2>O que muda entre os ambientes</h2>
+  <table>
+    <thead><tr><th>Campo</th><th>production</th><th>staging</th></tr></thead>
+    <tbody>
+      <tr><td>Branch</td><td class="diff">main</td><td class="diff">dev</td></tr>
+      <tr><td>Nome da aplicação</td><td class="diff">stats-app</td><td class="diff">stats-app-staging</td></tr>
+      <tr><td>Domínio</td><td class="diff">stats.seudominio.com</td><td class="diff">staging.stats.seudominio.com</td></tr>
+      <tr><td><code>APP_ENV</code></td><td class="same">não definida</td><td class="diff">staging</td></tr>
+      <tr><td>Banco SQLite</td><td class="diff">volume próprio</td><td class="diff">volume próprio</td></tr>
+      <tr><td>Build / start / porta / health check</td><td class="same" colspan="2">iguais, herdados de <code>resources.web</code></td></tr>
+      <tr><td><code>DATABASE_URL</code>, <code>NODE_ENV</code>, <code>PORT</code></td><td class="same" colspan="2">iguais (<code>sqlite:/data/app.db</code>, <code>production</code>, <code>3000</code>)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Como isso fica no arquivo</h2>
+<pre><span class="c">// coolify.json (resumido)</span>
+{
+  <span class="k">"resources"</span>: {                     <span class="c">// base, vale para todos os ambientes</span>
+    <span class="k">"web"</span>: {
+      <span class="k">"type"</span>: <span class="s">"application"</span>,
+      <span class="k">"domains"</span>: [<span class="s">"https://stats.seudominio.com"</span>],
+      <span class="k">"build"</span>: { <span class="k">"pack"</span>: <span class="s">"nixpacks"</span>, ... },
+      <span class="k">"env"</span>: { <span class="k">"DATABASE_URL"</span>: { <span class="k">"value"</span>: <span class="s">"sqlite:/data/app.db"</span> }, ... },
+      <span class="k">"storages"</span>: { <span class="k">"data"</span>: { <span class="k">"mount"</span>: <span class="s">"/data"</span> } }
+    }
+  },
+  <span class="k">"environments"</span>: {
+    <span class="k">"production"</span>: { <span class="k">"branch"</span>: <span class="s">"main"</span> },          <span class="c">// usa a base sem mudanças</span>
+<span class="hl">    <span class="k">"staging"</span>: {
+      <span class="k">"branch"</span>: <span class="s">"dev"</span>,
+      <span class="k">"resources"</span>: { <span class="k">"web"</span>: {                    <span class="c">// override: só o que muda</span>
+        <span class="k">"name"</span>: <span class="s">"stats-app-staging"</span>,
+        <span class="k">"domains"</span>: [<span class="s">"https://staging.stats.seudominio.com"</span>],
+        <span class="k">"env"</span>: { <span class="k">"APP_ENV"</span>: { <span class="k">"value"</span>: <span class="s">"staging"</span> } }
+      } }
+    }</span>
+  }
+}</pre>
+
+  <div class="note">
+    <b>Antes de conectar:</b> troque <code>seudominio.com</code> pelo seu domínio e aponte o DNS (registro A) para o servidor do Coolify.
+    Ainda não sei se o override de <code>env</code> junta as variáveis com a base ou substitui todas. Confira no plan do staging se <code>DATABASE_URL</code> continua lá.
+  </div>
+</main>
+</body>
+</html>
