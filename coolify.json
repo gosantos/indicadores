@@ -1,13 +1,13 @@
 {
   "$schema": "https://cdn.coollabs.io/coolify/schemas/coolify.v1.json",
   "version": 1,
-  "project": "stats-app",
+  "project": "indicadores",
   "resources": {
     "web": {
       "type": "application",
-      "name": "stats-app",
+      "name": "indicadores",
       "description": "Indicadores econômicos do Banco Central: TanStack Start + SQLite + Reylo",
-      "domains": ["https://stats.seudominio.com"],
+      "domains": ["https://indicadores.direction-priority.win"],
       "build": {
         "pack": "railpack",
         "install_command": "npm ci",
@@ -42,8 +42,8 @@
       "branch": "dev",
       "resources": {
         "web": {
-          "name": "stats-app-staging",
-          "domains": ["https://staging.stats.seudominio.com"],
+          "name": "indicadores-staging",
+          "domains": ["https://indicadores-staging.direction-priority.win"],
           "env": {
             "APP_ENV": { "value": "staging", "buildtime": false, "runtime": true }
           }
